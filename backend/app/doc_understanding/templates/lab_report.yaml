@@ -1,0 +1,79 @@
+# 检验报告单模板：schema_validator 用它决定"哪些字段必须有、怎么归一化"。
+#
+# 为什么用模板文件而不是写进 Python：
+# 各医院检验单的字段名差异极大（"钾"/"K"/"K+"），改模板不该动代码，
+# 也不该为了一个别名发一次版本。模板缺失时 validator 会掉到内置通用规则，不报错。
+
+doc_type: lab_report
+display_name: 检验报告单
+
+# 缺失即视为抽取不完整（供 ② 判断是否重分诊）
+required_fields:
+  - items
+
+optional_fields:
+  - patient_name
+  - report_date
+  - hospital
+  - department
+  - sample_type
+  - report_no
+
+# items 下每条的必填项
+item_required:
+  - name
+
+# items 字段类型：number 允许字符串数字，由 validator 转 float
+item_types:
+  name: str
+  value: number
+  value_text: str
+  unit: str
+  ref_raw: str
+
+# 术语归一：单据写法 -> 标准名。只做同义收敛，不做临床推断。
+aliases:
+  K: 血钾
+  "K+": 血钾
+  钾: 血钾
+  血清钾: 血钾
+  Na: 血钠
+  "Na+": 血钠
+  钠: 血钠
+  血清钠: 血钠
+  HGB: 血红蛋白
+  Hb: 血红蛋白
+  HB: 血红蛋白
+  WBC: 白细胞计数
+  PLT: 血小板计数
+  RBC: 红细胞计数
+  MCV: 平均红细胞体积
+  MCH: 平均血红蛋白量
+  Cr: 肌酐
+  肌酐(Cr): 肌酐
+  ALT: 丙氨酸氨基转移酶
+  谷丙转氨酶: 丙氨酸氨基转移酶
+  AST: 天门冬氨酸氨基转移酶
+  谷草转氨酶: 天门冬氨酸氨基转移酶
+  GLU: 血糖
+  空腹血糖: 血糖
+  CRP: C反应蛋白
+  HbA1c: 糖化血红蛋白
+
+# 单位白名单：命中即视为可信；未命中不报错，只记 warning（避免误杀罕见单位）
+units:
+  - mmol/L
+  - μmol/L
+  - umol/L
+  - g/L
+  - g/dL
+  - mg/L
+  - mg/dL
+  - fL
+  - pg
+  - U/L
+  - IU/L
+  - "%"
+  - "×10^9/L"
+  - "10^9/L"
+  - "×10^12/L"

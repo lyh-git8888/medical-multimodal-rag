@@ -1,0 +1,38 @@
+# ---------- 密钥与本地配置 ----------
+# 真实 .env 绝不入库；模板文件必须保留
+.env
+.env.*
+!.env.example
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# ---------- 运行数据（状态快照 / 索引 / 上传件）----------
+# 注意：只忽略「生成物」子目录，不能整体忽略 data/
+# 否则 data/kb（种子知识库）与 data/ir（IR 词典）会被漏掉，clone 后建库为空
+data/index/
+data/uploads/
+data/tmp/
+data/*.sqlite3
+data/*.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
+*.faiss
+*.npy
+*.log
+
+# ---------- 编辑器与系统 ----------
+.idea/
+.vscode/
+.DS_Store

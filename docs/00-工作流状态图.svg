@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1578" viewBox="0 0 1600 1578">
+<defs><marker id="arrowInk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f2d3d"/></marker><marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9822b"/></marker><marker id="arrowCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2f8f8f"/></marker></defs>
+<rect width="1600" height="1578" fill="#ffffff"/>
+<text x="800.0" y="54" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="30" font-weight="700" fill="#1f2d3d">多模态医疗报告解读与 RAG 问答 · 多 Agent 工作流状态图</text>
+<text x="800.0" y="88" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">① 网关（图外）+ 图内 7 节点 · 双循环共享预算 · 三路出口　（实线 = 主流程｜橙虚线 = 回退｜青虚线 = 旁路）</text>
+<rect x="120" y="108" width="920" height="54" rx="26" fill="#ffffff" stroke="#8fa3b8" stroke-width="1.4"/>
+<text x="580.0" y="141" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14.5" font-weight="400" fill="#1f2d3d">多模态输入：影像报告单 / 检验单 / 病历 / 出院小结 / 处方笺 / 药盒说明书拍照 · 提问（文字或语音）</text>
+<rect x="120" y="186" width="920" height="144" rx="8" fill="#f2f4f7" stroke="#9aa7b5" stroke-width="1.6" stroke-dasharray="7 5"/>
+<text x="580.0" y="214" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">① 网关层 · 图外执行（不占图节点、不消耗 LLM 预算）</text>
+<text x="580.0" y="236" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">JWT 分级权限 · 敏感字段脱敏 · 输入形态识别（拍照 / 文本 / 语音）· 质量检测（模糊 / 过曝 / 遮挡）</text>
+<text x="580.0" y="256" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">R1 可重试：超时 / 限流 / 5xx → 退避 ≤3 次，幂等去重（不消耗业务预算）</text>
+<text x="580.0" y="276" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">R2 可降级不猜测：rerank 超时 / 单分片失败 → 用等价信息继续，记 degraded</text>
+<text x="580.0" y="296" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">R3 不可恢复：图片不可读 / Schema 失败 / 检索为空 → 转人工，带原因码</text>
+<rect x="120" y="360" width="920" height="104" rx="8" fill="#eef4fb" stroke="#7ba6d8" stroke-width="1.6"/>
+<text x="580.0" y="388" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">② 路由分诊 · 路由 Agent</text>
+<text x="580.0" y="410" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">识别意图与单据类型，选模板与链路，写初始 State</text>
+<text x="580.0" y="430" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">抽取自检命中率过低 → 回退重分诊 1 次</text>
+<rect x="120" y="494" width="920" height="104" rx="8" fill="#eef4fb" stroke="#7ba6d8" stroke-width="1.6"/>
+<text x="580.0" y="522" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">③ 图文理解 · 多图 map-reduce 子图</text>
+<text x="580.0" y="544" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">Qwen-VL 按模板抽取 + Schema 约束，输出字段级置信度</text>
+<text x="580.0" y="564" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">手写 / 低质量 → OCR 兜底；缺失字段显式标注，不猜测</text>
+<rect x="120" y="628" width="920" height="124" rx="8" fill="#eef4fb" stroke="#7ba6d8" stroke-width="1.6"/>
+<text x="580.0" y="656" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">④ IR 归一 · 统一中间表示</text>
+<text x="580.0" y="678" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">术语归一：ICD / 药品通用名 / 检验项标准名</text>
+<text x="580.0" y="698" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">区间以单据为准（doc &gt; dict）；打标 偏高 / 偏低 / 危急</text>
+<text x="580.0" y="718" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">危急值须复核：原图二次 OCR + 单位与量级一致性</text>
+<rect x="120" y="782" width="920" height="104" rx="8" fill="#eef4fb" stroke="#7ba6d8" stroke-width="1.6"/>
+<text x="580.0" y="810" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">⑤ 首轮批量检索 · RAG Agent</text>
+<text x="580.0" y="832" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">多路改写 + 元数据过滤 → 向量 + BM25 → 精排</text>
+<text x="580.0" y="852" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">证据带页码与出处编号；citation_map 升版</text>
+<rect x="120" y="916" width="920" height="104" rx="8" fill="#eef4fb" stroke="#7ba6d8" stroke-width="1.6"/>
+<text x="580.0" y="944" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">⑥ 推理与鉴别 · ReAct</text>
+<text x="580.0" y="966" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">基于证据给解读与用药核查，内层仅单点补查</text>
+<text x="580.0" y="986" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">证据不足回退检索；不许凭记忆作答</text>
+<rect x="120" y="1050" width="920" height="104" rx="8" fill="#fdf1e7" stroke="#e0a377" stroke-width="1.6"/>
+<text x="580.0" y="1078" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">⑦ 解读报告生成 · claim 化</text>
+<text x="580.0" y="1100" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">三段：指标解读 / 综合建议 / 禁忌提示</text>
+<text x="580.0" y="1120" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">每条 claim 挂引用（版本 + 编号），无支撑不入报告</text>
+<rect x="120" y="1184" width="920" height="104" rx="8" fill="#e9f6ee" stroke="#4fa36b" stroke-width="1.6"/>
+<text x="580.0" y="1212" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15.5" font-weight="700" fill="#1f2d3d">⑧ 溯源校验 → 出口路由（原 ⑧ + ⑨）</text>
+<text x="580.0" y="1234" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">校验区：逐 claim 核对证据一致性；缺口回灌 ⑤，表述打回 ⑦</text>
+<text x="580.0" y="1254" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="14" font-weight="400" fill="#5b6b7c">出口区：无依据 → 拒答｜中低 → 人工｜通过 → 报告</text>
+<line x1="580.0" y1="464" x2="580.0" y2="492" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<line x1="580.0" y1="598" x2="580.0" y2="626" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<line x1="580.0" y1="752" x2="580.0" y2="780" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<line x1="580.0" y1="886" x2="580.0" y2="914" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<line x1="580.0" y1="1020" x2="580.0" y2="1048" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<line x1="580.0" y1="1154" x2="580.0" y2="1182" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<line x1="580.0" y1="330" x2="580.0" y2="358" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<text x="602.0" y="905.0" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="11.5" font-weight="400" fill="#2f8f8f">B 危急值：⑥ 只跑单轮</text>
+<line x1="580.0" y1="1288" x2="580.0" y2="1308" stroke="#1f2d3d" stroke-width="1.8"/>
+<line x1="265.0" y1="1308" x2="895.0" y2="1308" stroke="#1f2d3d" stroke-width="1.8"/>
+<line x1="265.0" y1="1308" x2="265.0" y2="1320" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<rect x="120" y="1322" width="290" height="88" rx="8" fill="#fdeceb" stroke="#d9534f" stroke-width="1.6"/>
+<text x="265.0" y="1352" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15" font-weight="700" fill="#1f2d3d">无依据 · 拒答</text>
+<text x="265.0" y="1377" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">资料不足，建议补充检查</text>
+<text x="265.0" y="1396" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">或线下就医，不给推断结论</text>
+<line x1="580.0" y1="1308" x2="580.0" y2="1320" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<rect x="435" y="1322" width="290" height="88" rx="8" fill="#fdf6e3" stroke="#d9a441" stroke-width="1.6"/>
+<text x="580.0" y="1352" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15" font-weight="700" fill="#1f2d3d">中低置信 · 转人工</text>
+<text x="580.0" y="1377" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">interrupt 挂起，专业人员接管</text>
+<text x="580.0" y="1396" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">危急值病例强制人工确认</text>
+<line x1="895.0" y1="1308" x2="895.0" y2="1320" stroke="#1f2d3d" stroke-width="1.8" marker-end="url(#arrowInk)"/>
+<rect x="750" y="1322" width="290" height="88" rx="8" fill="#eaf6ea" stroke="#4a9d5f" stroke-width="1.6"/>
+<text x="895.0" y="1352" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="15" font-weight="700" fill="#1f2d3d">高置信 · 出报告</text>
+<text x="895.0" y="1377" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">报告 + 逐 claim 引用溯源</text>
+<text x="895.0" y="1396" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">+ Agent 轨迹与预算消耗</text>
+<path d="M120,446 L86,446 L86,378 L118,378" fill="none" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowOrange)"/>
+<circle cx="86" cy="412.0" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="86" y="415.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L1</text>
+<path d="M120,968.0 L58,968.0 L58,812 L118,812" fill="none" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowOrange)"/>
+<circle cx="58" cy="944.0" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="58" y="947.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L2</text>
+<text x="112" y="817" text-anchor="end" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="11" font-weight="400" fill="#d9822b">补检索</text>
+<path d="M120,1260 L30,1260 L30,860 L118,860" fill="none" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowOrange)"/>
+<circle cx="30" cy="1060.0" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="30" y="1063.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L3</text>
+<text x="112" y="865" text-anchor="end" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="11" font-weight="400" fill="#d9822b">回灌</text>
+<path d="M120,1232 L100,1232 L100,1102.0 L118,1102.0" fill="none" stroke="#d9822b" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowOrange)"/>
+<circle cx="100" cy="1132.0" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="100" y="1135.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L4</text>
+<path d="M1040,390 L1068,390 L1068,812 L1042,812" fill="none" stroke="#2f8f8f" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrowCyan)"/>
+<circle cx="1068" cy="535.0" r="11" fill="#ffffff" stroke="#2f8f8f" stroke-width="1.4"/>
+<text x="1068" y="538.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#2f8f8f">A</text>
+<text x="1068" y="559.0" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="11.5" font-weight="400" fill="#2f8f8f">知识问答</text>
+<text x="1068" y="574.0" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="11.5" font-weight="400" fill="#2f8f8f">跳过 ③，保留</text>
+<text x="1068" y="588.0" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="11.5" font-weight="400" fill="#2f8f8f">轻量术语归一</text>
+<rect x="1210" y="360" width="350" height="115" rx="7" fill="#fbfcfd" stroke="#c3ced9" stroke-width="1.2"/>
+<text x="1224" y="384" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="700" fill="#35485c">State（② 写入）· budget 初始化</text>
+<text x="1224" y="404" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">intent · doc_type · task_type</text>
+<text x="1224" y="423" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">budget：retrieve_left=3 · rewrite_left=2</text>
+<text x="1224" y="442" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">llm_left=N · triage_retry ≤ 1</text>
+<line x1="1040" y1="390" x2="1210" y2="390" stroke="#c3ced9" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="1210" y="628" width="350" height="153" rx="7" fill="#fbfcfd" stroke="#c3ced9" stroke-width="1.2"/>
+<text x="1224" y="652" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="700" fill="#35485c">State · fields[]（④ IR）</text>
+<text x="1224" y="672" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">items{name, std, value, unit,</text>
+<text x="1224" y="691" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">     ref_range, ref_range_source, flag}</text>
+<text x="1224" y="710" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">dx{icd} · meds{name, dose}</text>
+<text x="1224" y="729" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">missing[]（缺失 / 待确认）</text>
+<text x="1224" y="748" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">critical_verified（危急值复核）</text>
+<line x1="1040" y1="658" x2="1210" y2="658" stroke="#c3ced9" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="1210" y="782" width="350" height="115" rx="7" fill="#fbfcfd" stroke="#c3ced9" stroke-width="1.2"/>
+<text x="1224" y="806" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="700" fill="#35485c">State · evidence[]（⑤）</text>
+<text x="1224" y="826" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">chunk_id · source_file · page</text>
+<text x="1224" y="845" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">section · score · snippet</text>
+<text x="1224" y="864" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">citation_map{version, no→chunk_id}</text>
+<line x1="1040" y1="812" x2="1210" y2="812" stroke="#c3ced9" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="1210" y="916" width="350" height="96" rx="7" fill="#fbfcfd" stroke="#c3ced9" stroke-width="1.2"/>
+<text x="1224" y="940" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="700" fill="#35485c">State · hypotheses[]（⑥）</text>
+<text x="1224" y="960" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">{claim, conclusion, confidence,</text>
+<text x="1224" y="979" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c"> support_evidence[], missing_evidence[]}</text>
+<line x1="1040" y1="946" x2="1210" y2="946" stroke="#c3ced9" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="1210" y="1050" width="350" height="96" rx="7" fill="#fbfcfd" stroke="#c3ced9" stroke-width="1.2"/>
+<text x="1224" y="1074" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="700" fill="#35485c">State · claims[]（⑦）</text>
+<text x="1224" y="1094" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">{claim_id, section, text, cites[]}</text>
+<text x="1224" y="1113" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">三段：指标解读 / 综合建议 / 禁忌提示</text>
+<line x1="1040" y1="1080" x2="1210" y2="1080" stroke="#c3ced9" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="1210" y="1184" width="350" height="153" rx="7" fill="#fbfcfd" stroke="#c3ced9" stroke-width="1.2"/>
+<text x="1224" y="1208" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="700" fill="#35485c">State · verification（⑧）</text>
+<text x="1224" y="1228" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">per_claim[] · unsupported_claims[]</text>
+<text x="1224" y="1247" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">missing_evidence[]</text>
+<text x="1224" y="1266" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">contraindication_hits[]（禁忌命中）</text>
+<text x="1224" y="1285" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">confidence{extract, support, verify}</text>
+<text x="1224" y="1304" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13.5" font-weight="400" fill="#5b6b7c">exit：reject / human_review / report</text>
+<line x1="1040" y1="1214" x2="1210" y2="1214" stroke="#c3ced9" stroke-width="1" stroke-dasharray="3 4"/>
+<rect x="120" y="1438" width="1440" height="112" rx="8" fill="#fafbfc" stroke="#dde3ea" stroke-width="1.2"/>
+<circle cx="146" cy="1466" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="146" y="1469.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L1</text>
+<text x="164" y="1470" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">② 自检不过 → 重分诊（≤1）</text>
+<circle cx="498" cy="1466" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="498" y="1469.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L2</text>
+<text x="516" y="1470" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">⑥ 证据不足 → 补检索（扣预算）</text>
+<circle cx="850" cy="1466" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="850" y="1469.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L3</text>
+<text x="868" y="1470" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">⑧ 缺口回灌 → 补检索（共享 ≤3）</text>
+<circle cx="1202" cy="1466" r="11" fill="#ffffff" stroke="#d9822b" stroke-width="1.4"/>
+<text x="1202" y="1469.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#d9822b">L4</text>
+<text x="1220" y="1470" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">⑧ 表述问题 → 重写（≤2）</text>
+<circle cx="146" cy="1496" r="11" fill="#ffffff" stroke="#2f8f8f" stroke-width="1.4"/>
+<text x="146" y="1499.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#2f8f8f">A</text>
+<text x="164" y="1500" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">知识问答：跳过 ③，保留轻量术语归一</text>
+<circle cx="706" cy="1496" r="11" fill="#ffffff" stroke="#2f8f8f" stroke-width="1.4"/>
+<text x="706" y="1499.8" text-anchor="middle" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="10.5" font-weight="700" fill="#2f8f8f">B</text>
+<text x="724" y="1500" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="13" font-weight="400" fill="#5b6b7c">危急值：⑥ 只跑单轮，出口强制人工确认</text>
+<text x="144" y="1532" text-anchor="start" font-family="'Noto Sans SC','Source Han Sans SC','Microsoft YaHei','PingFang SC',sans-serif" font-size="12.5" font-weight="400" fill="#7b8794">说明：① 网关在图外执行；预算耗尽 = 正常出口（带 missing_evidence 进 ⑧），不是异常；降级只降信息获取方式，不降证据底线。</text>
+</svg>

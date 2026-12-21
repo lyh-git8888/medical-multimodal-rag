@@ -1,0 +1,153 @@
+# 单位换算与参考区间默认值。
+#
+# —— 单位换算 ——
+#  key: 小写无空格（比较前会 strip().lower().replace(' ','')）
+#  value: [标准单位, 换算系数]，例 g/dL 比 g/L 小 10 倍
+#  未知单位原样保留（不换算），但危急值复核阶段会标 unit_unknown
+
+units:
+  g/l:       ["g/L", 1.0]
+  g/dl:      ["g/L", 10.0]
+  g/dl.1:    ["g/L", 10.0]          # 某些单子写 "g/dL" 带句号
+  mg/l:      ["mg/L", 1.0]
+  mg/dl:     ["mg/L", 10.0]
+  mmol/l:    ["mmol/L", 1.0]
+  umol/l:    ["umol/L", 1.0]
+  μmol/l:    ["umol/L", 1.0]
+  nmol/l:    ["nmol/L", 1.0]
+  fmol/l:    ["fmol/L", 1.0]
+  ng/ml:     ["ng/mL", 1.0]
+  pg/ml:     ["pg/mL", 1.0]
+  10^9/l:    ["10^9/L", 1.0]
+  10*9/l:    ["10^9/L", 1.0]
+  "×10^9/l": ["10^9/L", 1.0]
+  ×10^12/l:  ["10^12/L", 1.0]
+  fl:        ["fL", 1.0]
+  pg:        ["pg", 1.0]
+  "%":       ["%", 1.0]
+
+# —— 默认参考区间（成人，综合多数医院检验科的通用范围）——
+#  只在单据没有写 ref_raw 时兜底用；单据写了就以单据为准 (source=doc)。
+#  每条必须带标准单位（与 units 里的标准名一致）。
+#  单侧区间只给一头（low 或 high），另一侧为 null。
+ranges:
+  血红蛋白:
+    unit: g/L
+    low: 130
+    high: 175
+  平均红细胞体积:
+    unit: fL
+    low: 82
+    high: 100
+  平均红细胞血红蛋白量:
+    unit: pg
+    low: 27
+    high: 34
+  平均红细胞血红蛋白浓度:
+    unit: g/L
+    low: 316
+    high: 354
+  白细胞计数:
+    unit: 10^9/L
+    low: 4.0
+    high: 10.0
+  血小板计数:
+    unit: 10^9/L
+    low: 125
+    high: 350
+  红细胞计数:
+    unit: 10^12/L
+    low: 4.0
+    high: 5.5
+  血钾:
+    unit: mmol/L
+    low: 3.5
+    high: 5.5
+  血钠:
+    unit: mmol/L
+    low: 135
+    high: 145
+  血氯:
+    unit: mmol/L
+    low: 96
+    high: 108
+  血钙:
+    unit: mmol/L
+    low: 2.25
+    high: 2.75
+  血镁:
+    unit: mmol/L
+    low: 0.75
+    high: 1.02
+  肌酐:
+    unit: umol/L
+    low: 44
+    high: 133
+  尿素氮:
+    unit: mmol/L
+    low: 2.9
+    high: 8.2
+  丙氨酸氨基转移酶:
+    unit: U/L
+    low: null
+    high: 40
+  天门冬氨酸氨基转移酶:
+    unit: U/L
+    low: null
+    high: 40
+  碱性磷酸酶:
+    unit: U/L
+    low: 35
+    high: 105
+  谷氨酰转肽酶:
+    unit: U/L
+    low: null
+    high: 50
+  总胆红素:
+    unit: umol/L
+    low: 3.4
+    high: 17.1
+  直接胆红素:
+    unit: umol/L
+    low: 0
+    high: 6.8
+  白蛋白:
+    unit: g/L
+    low: 35
+    high: 55
+  总蛋白:
+    unit: g/L
+    low: 60
+    high: 80
+  血糖:
+    unit: mmol/L
+    low: 3.9
+    high: 6.1
+  糖化血红蛋白:
+    unit: "%"
+    low: 4.0
+    high: 6.0
+  凝血酶原时间:
+    unit: s
+    low: 11
+    high: 14
+  活化部分凝血活酶时间:
+    unit: s
+    low: 35
+    high: 45
+  C反应蛋白:
+    unit: mg/L
+    low: null
+    high: 10
+  血沉:
+    unit: mm/h
+    low: 0
+    high: 20
+  促甲状腺激素:
+    unit: mIU/L
+    low: 0.27
+    high: 4.2
+  游离甲状腺素:
+    unit: pmol/L
+    low: 12
+    high: 22

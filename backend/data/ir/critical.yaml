@@ -1,0 +1,93 @@
+# 危急值阈值（成人综合默认值）+ 复核参数。
+#
+# —— 阈值 ——
+#  low / high 任一头为 null 表示"只看单侧"。例如肌酐只设上限（>700 报危急）。
+#  单位必须与 ref_range.yaml 的标准单位一致，否则复核会拦成 unit_unknown。
+#  不要改 std 名——它是术语归一后的标准名，改了 ir_node 就匹配不到；
+#  要新增指标的危急阈值：先在 term_dict 加 alias→std，再在 ref_range 加默认区间，最后在本文件加阈值。
+#
+# —— 复核 ——
+#  plausible：生理可能范围（超了说明位数或单位错，不能据此报危急）
+#  ocr_tolerance：二次 OCR 与首次抽取的相对偏差阈值（0.05 = 5%）
+#
+#  这些值**不是医院检验科的最终标准**——上线前必须按实际检验科提供的标准配置。
+#  这里给的是行业通行默认值，够 demo 跑通 + 让流程可讨论。
+
+tolerance: 0.05   # 二次 OCR 允许相对偏差
+
+critical:
+  血红蛋白:
+    unit: g/L
+    plausible: [20, 250]
+    low: 60
+    high: 200
+  白细胞计数:
+    unit: 10^9/L
+    plausible: [0.1, 200]
+    low: 2.0
+    high: 30.0
+  血小板计数:
+    unit: 10^9/L
+    plausible: [1, 2000]
+    low: 30.0
+    high: 1000.0
+  血钾:
+    unit: mmol/L
+    plausible: [1.0, 12.0]
+    low: 2.5
+    high: 6.5
+  血钠:
+    unit: mmol/L
+    plausible: [115, 180]
+    low: 120
+    high: 160
+  血氯:
+    unit: mmol/L
+    plausible: [70, 150]
+    low: 80
+    high: 120
+  血糖:
+    unit: mmol/L
+    plausible: [0.5, 80]
+    low: 2.8
+    high: 22.0
+  肌酐:
+    unit: umol/L
+    plausible: [10, 3000]
+    low: null
+    high: 700
+  尿素氮:
+    unit: mmol/L
+    plausible: [0.5, 60]
+    low: null
+    high: 35
+  丙氨酸氨基转移酶:
+    unit: U/L
+    plausible: [0, 500]
+    low: null
+    high: 500
+  天门冬氨酸氨基转移酶:
+    unit: U/L
+    plausible: [0, 500]
+    low: null
+    high: 500
+  凝血酶原时间:
+    unit: s
+    plausible: [5, 50]
+    low: null
+    high: 30
+  活化部分凝血活酶时间:
+    unit: s
+    plausible: [10, 100]
+    low: null
+    high: 70
+  钙离子:
+    unit: mmol/L
+    plausible: [1.0, 5.0]
+    low: 1.75
+    high: 3.5
+  糖化血红蛋白:
+    unit: "%"
+    plausible: [3.0, 20]
+    low: null
+    high: 15

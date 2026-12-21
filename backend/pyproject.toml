@@ -1,0 +1,69 @@
+[project]
+name = "medical-rag-backend"
+version = "0.1.0"
+description = "多模态医疗影像辅助诊断与 RAG 智能问答系统 · 后端"
+# 本机仅有 Python 3.10.12，且无 3.12 解释器；LangGraph 与 Pydantic v2 均支持 3.10+。
+# 上限 <3.13 是为了避免 3.13 下部分二进制依赖（torch / paddle）尚无轮子时解析失败。
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    # Web 层
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "python-multipart>=0.0.9",        # 多图上传
+    "sse-starlette>=2.1",             # SSE 节点进度
+    # 数据校验与配置
+    "pydantic>=2.6",
+    "pydantic-settings>=2.2",
+    # LangGraph 编排与持久化
+    "langgraph>=0.2.60",
+    "langgraph-checkpoint-sqlite>=2.0",   # 本机无 Redis/PG，先用 SQLite 落快照
+    # 模型客户端（DeepSeek / Qwen-VL 均为 OpenAI 兼容协议）
+    "openai>=1.40",
+    "httpx>=0.27",
+    "tenacity>=8.2",                  # R1 可重试的指数退避
+    # 检索
+    "numpy>=1.26",
+    "jieba>=0.42.1",
+    "rank-bm25>=0.2.2",
+    # 配置与结构化输出
+    "pyyaml>=6.0",
+    "orjson>=3.10",
+    # 图像预处理与质量检测
+    "pillow>=10.2",
+    # 鉴权
+    "pyjwt>=2.8",
+]
+
+[project.optional-dependencies]
+# 本地向量加速：缺 wheel 时自动退化到 numpy 暴力检索，因此不放进主依赖
+faiss = ["faiss-cpu>=1.8"]
+# OCR 兜底：PaddleOCR 依赖较重，装不上不影响主链路（缺失时降级并记 degraded）
+docs = ["pypdf>=4.0", "python-docx>=1.1"]   # 知识源 PDF/DOCX 解析（缺省只用 md/txt）
+ocr = ["paddleocr>=2.7", "paddlepaddle>=2.6"]
+# 开发与测试
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+# 节点与路由多为纯函数，异步用例集中在 API 与 MCP 层
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.lint]
+# 只开必要规则：未使用变量、导入顺序、裸 except
+select = ["F", "E9", "I"]

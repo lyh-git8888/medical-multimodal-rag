@@ -1,0 +1,59 @@
+version: "3.8"
+
+# 容器编排：一键起后端（含首次索引构建）
+#
+# 用法：
+#   # 开发（读本地 .env，镜像现编现用）
+#   docker compose up --build
+#
+#   # 生产（建议先 build 再 up，避免部署时解依赖）
+#   docker compose build && docker compose up -d
+#
+#   # 首次起容器会跑 build_index.py 建索引（HashEmbedder，离线 2 秒）；
+#   # 后续重启不会再建（data/index/active.json 存在即跳过）。
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: medical-rag-backend:latest
+    container_name: medical-rag-backend
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+    volumes:
+      # 持久化：重启容器不丢数据
+      - ./data/uploads:/app/data/uploads
+      - ./data/index:/app/data/index
+      - ./data/state.sqlite3:/app/data/state.sqlite3
+      # 热重载开发时用：把本地源码挂进去（需手动 build 之前）
+      # - ./app:/app/app
+      # - ./scripts:/app/scripts
+
+    # 资源保护：LLM 接真模型后 token 成本可控
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+      reservations:
+        memory: 256M
+
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/meta')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
