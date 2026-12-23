@@ -10,18 +10,33 @@
 3. **重写只改表述**：⑧ 打回时传入 `verification.unsupported_claims`，
    这里只把对应 claim 的措辞收敛成「证据不足」，不新增、不换证据。
 
-M1 阶段用模板拼装；接真实 LLM 时替换 `_compose_text`，claim 边界与引用绑定不变。
+双轨实现：
+- **模板拼装**（`_build_*` + `_compose_text`）：纯规则，无 LLM 依赖，测试可复现；
+- **LLM 润色**（`_llm_polish`）：把已定好的 claims 交给模型改写措辞。
+
+LLM 的权限被刻意收窄到「只改 text」：条目、claim_id、cites、segment 归属全部由规则决定。
+理由是结构一旦交给模型，⑧ 的引用校验与 ⑧→⑦ 的打回重写都会失效——
+报告可以读起来不像模板，但"每句话能追到哪条证据"这件事必须由代码保证。
+
+任何 LLM 失败都降级到模板（R2），并显式记录 `degraded`；
+⑧ 打回重写的那一轮不再调 LLM，只收敛措辞，避免重复计费与引用漂移。
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from app.agent.budget import BudgetKind, spend
 from app.agent.state import AgentState
+from app.core.config import get_settings
+from app.core.errors import AppError, DegradableError, RetryableError
 from app.core.logging import get_logger
 from app.core.schemas import Claim, Section
 
 log = get_logger("app.agent.nodes.report")
+
+# 危急值标识：既是排版约定，也是安全信息，不允许被润色掉
+_CRITICAL_MARK = "【危急值】"
 
 _SECTION_TITLE = {
     Section.FINDING: "一、指标解读",
@@ -68,7 +83,7 @@ def _build_findings(state: dict[str, Any], mapping: dict[str, str]) -> list[Clai
                     claims.append(Claim(
                         claim_id=f"{Section.FINDING.value}-critical-{len(claims)}",
                         section=Section.FINDING,
-                        text=f"【危急值】{hyp.get('conclusion')}。该结果已标记为危急值，需立即结合临床处理。",
+                        text=f"{_CRITICAL_MARK}{hyp.get('conclusion')}。该结果已标记为危急值，需立即结合临床处理。",
                         cites=cites,
                     ))
                 break
@@ -188,9 +203,58 @@ def _render(claims: list[Claim], state: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# --------------------------------------------------------------------------
+# LLM 润色（只改措辞，结构不动）
+# --------------------------------------------------------------------------
+async def _llm_polish(claims: list[Claim], evidence: list[dict[str, Any]]) -> dict[str, str]:
+    """让模型改写 claim 措辞，返回 `{claim_id: text}`。失败抛异常，由调用方降级到模板。"""
+    from app.llm.client import get_llm
+    from app.llm.prompts import build_report_messages
+
+    llm = get_llm()
+    messages = build_report_messages([c.model_dump() for c in claims], evidence)
+    result = await llm.chat(messages, response_json=True, max_tokens=1536)
+    if not result.json:
+        raise DegradableError("LLM 报告输出无法解析 JSON", detail={"snippet": result.text[:120]})
+
+    raw_list = result.json.get("claims")
+    if not isinstance(raw_list, list):
+        raise DegradableError("LLM 报告输出 claims 不是数组")
+
+    texts: dict[str, str] = {}
+    for raw in raw_list:
+        if not isinstance(raw, dict):
+            continue
+        claim_id = str(raw.get("claim_id") or "").strip()
+        text = str(raw.get("text") or "").strip()
+        # 太短的疑似空话直接丢弃，宁可保留模板原话
+        if claim_id and len(text) >= 4:
+            texts[claim_id] = text
+    return texts
+
+
+def _apply_polish(claims: list[Claim], texts: dict[str, str]) -> tuple[list[Claim], int]:
+    """把润色后的措辞贴回 claim：cites / claim_id / section 一律不动。"""
+    polished: list[Claim] = []
+    changed = 0
+    for claim in claims:
+        new_text = texts.get(claim.claim_id)
+        if not new_text or new_text == claim.text:
+            polished.append(claim)
+            continue
+        # 危急值前缀是安全信息，模型漏写就补回去
+        if "-critical-" in claim.claim_id and _CRITICAL_MARK not in new_text:
+            new_text = f"{_CRITICAL_MARK}{new_text}"
+        changed += 1
+        polished.append(claim.model_copy(update={"text": new_text}))
+    return polished, changed
+
+
 async def report_node(state: AgentState) -> dict[str, Any]:
-    """返回增量：claims / report / node_visits。"""
+    """返回增量：claims / report / node_visits（走 LLM 时额外含 budget / degraded）。"""
+    settings = get_settings()
     mapping = (state.get("citation_map") or {}).get("mapping") or {}
+    verification = state.get("verification")
 
     claims = [
         *_build_findings(state, mapping),
@@ -198,7 +262,35 @@ async def report_node(state: AgentState) -> dict[str, Any]:
         *_build_contraindications(state, mapping),
     ]
 
-    verification = state.get("verification")
+    updates: dict[str, Any] = {}
+    degraded_record: dict[str, Any] | None = None
+    via = "template"
+
+    # 打回重写那轮不调 LLM：这轮只收敛措辞，重跑一遍会让引用编号跟着漂
+    use_llm = settings.llm_provider != "stub" and bool(claims) and not verification
+    if use_llm:
+        ok, new_budget = spend(state, BudgetKind.LLM)
+        updates["budget"] = new_budget
+        if not ok:
+            log.warning("report.llm_budget_exhausted")
+        else:
+            try:
+                texts = await _llm_polish(claims, state.get("evidence") or [])
+                claims, polished = _apply_polish(claims, texts)
+                via = "llm"
+                log.info("report.llm_polished", extra={"polished": polished, "claims": len(claims)})
+            except (RetryableError, DegradableError, AppError) as exc:
+                log.warning(
+                    "report.llm_failed",
+                    extra={"exc_type": type(exc).__name__, "snippet": str(exc)[:80]},
+                )
+                degraded_record = {
+                    "node": "report",
+                    "code": "llm_failed",
+                    "layer": "R2",
+                    "detail": {"exc_type": type(exc).__name__},
+                }
+
     rewritten = 0
     if verification:
         claims, rewritten = _apply_rewrite(claims, verification)
@@ -208,6 +300,7 @@ async def report_node(state: AgentState) -> dict[str, Any]:
     log.info(
         "report.done",
         extra={
+            "via": via,
             "claims": len(claims),
             "finding": sum(1 for c in claims if c.section is Section.FINDING),
             "advice": sum(1 for c in claims if c.section is Section.ADVICE),
@@ -217,11 +310,16 @@ async def report_node(state: AgentState) -> dict[str, Any]:
         },
     )
 
-    return {
-        "claims": [c.model_dump() for c in claims],
-        "report": report,
-        "node_visits": ["report"],
-    }
+    updates.update(
+        {
+            "claims": [c.model_dump() for c in claims],
+            "report": report,
+            "node_visits": ["report"],
+        }
+    )
+    if degraded_record:
+        updates["degraded"] = [degraded_record]
+    return updates
 
 
 __all__ = ["report_node"]

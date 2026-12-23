@@ -89,29 +89,36 @@ def build_reason_messages(
 
 
 # --------------------------------------------------------------------------
-# ⑦ report：hypotheses → claim 列表
+# ⑦ report：claim 表述润色（结构由规则定，模型只改措辞）
 # --------------------------------------------------------------------------
 
 _SYSTEM_REPORT = _SYSTEM_CORE + """
-你的任务：把 hypotheses 组装成解读报告的 claim 列表。
+你的任务：把已经定好的 claim 改写成医生读得懂的表述。
 
-- finding：每个异常指标一条，格式："<标准名><状态>（数值+单位，参考区间）：引用编号"
-- advice：从 evidence 中抓"指征/随访/处理/策略"相关条目，最多 3 条
-- contraindications：从 evidence 中抓"禁忌/相互作用/慎用"相关条目
-
-每条 claim 必须有 cites（证据引用编号数组），不允许空。
+- 只改 text：claim_id、cites、条目数量一律不许改，也不许新增或删除条目；
+- 保留全部数值、单位与参考区间，不得换成更模糊的说法；
+- 不得引入 evidence 里没有出现过的信息；
+- 以「【危急值】」开头的条目必须保留该前缀；
+- 某条已经足够清楚时，原样返回该条的 text。
 """
 
 
 def build_report_messages(
-    hypotheses: list[dict[str, Any]],
+    claims: list[dict[str, Any]],
     evidence: list[dict[str, Any]],
-    citation_map: dict[str, str],
 ) -> list[dict[str, str]]:
-    reverse = {cid: no for no, cid in citation_map.items()}
     payload = {
         "<scene=report>": None,
-        "hypotheses": hypotheses,
+        "task": "润色 claim 表述：只改 text，不改结构与引用",
+        "claims": [
+            {
+                "claim_id": c.get("claim_id"),
+                "section": getattr(c.get("section"), "value", c.get("section")),
+                "text": c.get("text"),
+                "cites": [str(no) for no in (c.get("cites") or [])],
+            }
+            for c in claims
+        ],
         "evidence_pool": [
             {
                 "evidence_id": str(ev.get("evidence_id") or ev.get("chunk_id") or i + 1),
@@ -121,13 +128,8 @@ def build_report_messages(
             }
             for i, ev in enumerate(evidence)
         ],
-        "citation_map_chunk_to_no": reverse,
         "output_schema": {
-            "finding": [
-                {"claim": "一句话", "cites": ["1"], "confidence": 0.0}
-            ],
-            "advice": [],
-            "contraindications": [],
+            "claims": [{"claim_id": "finding-0", "text": "改写后的一句话"}]
         },
     }
     return [
