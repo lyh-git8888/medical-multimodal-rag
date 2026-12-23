@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 静态检查：规则违规直接红，不装运行时依赖（uvx 现取 ruff，几秒出结果）
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: ruff check
+        working-directory: backend
+        # 说明：全仓尚未统一 ruff format（历史文件未格式化），
+        # 因此这里只跑 lint 规则；等全仓 format 一次之后再补 --check。
+        run: uvx ruff check app tests
+
+  # 单元测试：离线可跑（所有 *_PROVIDER 默认 stub，不访问外网、不需要密钥）
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/pyproject.toml
+      - name: install
+        working-directory: backend
+        run: uv sync --extra dev
+      - name: pytest
+        working-directory: backend
+        run: uv run pytest tests -v
