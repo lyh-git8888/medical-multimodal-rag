@@ -70,6 +70,12 @@ class AgentState(TypedDict, total=False):
     ocr_fallback: bool       # 是否走了 OCR 兜底
     extract_hit_rate: float  # 必填字段命中率，供 ② 自环重分诊判断
 
+    # ---------- ③a 影像专家通道（默认关闭，见 expert_imaging 包） ----------
+    exam_refs: list[JsonDict]        # 检查引用 + 模态：由网关注入，③ 交给专家模型
+    expert_findings: list[JsonDict]  # 专家模型产出的「结构化所见」（含 model/version/status）
+    # 注意：`expert_findings` 用覆盖而非累积——③ 是唯一写者，
+    # 重分诊会再跑一次 ③，累积会让同一份征象被重复计数。
+
     # ---------- ④ IR 归一 ----------
     ir: IRBundle             # 统一中间表示（items / dx / meds / missing）
     fields: Annotated[list[JsonDict], operator.add]  # 扁平指标视图，便于审计与前端表格
@@ -111,6 +117,7 @@ def initial_state(
     input_form: str = "text",
     role_level: str = "doctor",
     image_refs: list[str] | None = None,
+    exam_refs: list[JsonDict] | None = None,
     history: list[JsonDict] | None = None,
 ) -> AgentState:
     """构造初始 State。预算与版本号一律来自配置，不在节点里硬编码。"""
@@ -123,6 +130,8 @@ def initial_state(
         role_level=role_level,
         budget=dict(settings.budget_defaults),
         image_refs=image_refs or [],
+        exam_refs=exam_refs or [],
+        expert_findings=[],
         missing=[],
         fields=[],
         evidence=[],

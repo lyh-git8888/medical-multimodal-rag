@@ -116,6 +116,12 @@ class Settings(BaseSettings):
     ocr_lang: str = "ch"
     ocr_min_conf: float = Field(0.6, ge=0.0, le=1.0)
 
+    # ---------- 影像专家模型通道（默认关闭） ----------
+    # 打开后 ③ 才会把 exam_refs 交给已注册（且 enabled）的模型；
+    # 注册表默认为空、模型默认关闭，所以打开本身不会产生任何调用。
+    expert_imaging_enabled: bool = False
+    expert_imaging_timeout_s: int = Field(30, ge=1, le=300)
+
     # ---------- 共享预算（只由 guardrails 扣减） ----------
     budget_retrieve_left: int = Field(3, ge=0)
     budget_rewrite_left: int = Field(2, ge=0)
