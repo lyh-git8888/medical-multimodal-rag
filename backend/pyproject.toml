@@ -57,6 +57,7 @@ packages = ["app"]
 [tool.pytest.ini_options]
 # 节点与路由多为纯函数，异步用例集中在 API 与 MCP 层
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 addopts = "-q"
 
